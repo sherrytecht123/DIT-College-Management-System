@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="batches" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>{{ form_title }}</h1>
+                <p>Set up batch timing, dates, and course assignment.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'batches:list' %}">Back to Batches</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel form-panel">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <div class="student-form-grid">
+                    {% for field in form %}
+                        <div class="form-field">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-pastel" type="submit">Save Batch</button>
+                    <a class="btn btn-light-soft" href="{% url 'batches:list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const courseSelect = document.getElementById("id_course");
+    const batchNumberInput = document.getElementById("id_batch_number");
+    const nameInput = document.getElementById("id_name");
+
+    function selectedText(select) {
+        if (!select || !select.selectedOptions.length) {
+            return "";
+        }
+        return select.selectedOptions[0].textContent.trim();
+    }
+
+    function syncBatchName() {
+        if (!courseSelect || !batchNumberInput || !nameInput) {
+            return;
+        }
+        const batchNumber = batchNumberInput.value;
+        if (!batchNumber) {
+            nameInput.readOnly = false;
+            return;
+        }
+        const courseText = selectedText(courseSelect);
+        nameInput.value = courseText && courseSelect.value ? `${courseText} - Batch ${batchNumber}` : `Batch ${batchNumber}`;
+        nameInput.readOnly = true;
+    }
+
+    if (courseSelect && batchNumberInput && nameInput) {
+        courseSelect.addEventListener("change", syncBatchName);
+        batchNumberInput.addEventListener("input", syncBatchName);
+        syncBatchName();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Student | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="students" %}
+
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Delete Student</h1>
+                <p>Confirm before removing a student record.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'students:detail' student.pk %}">Cancel</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel delete-panel">
+            <h2>{% if has_linked_records %}Set {{ student.full_name }} inactive?{% else %}Delete {{ student.full_name }}?{% endif %}</h2>
+            {% if has_linked_records %}
+                <p>Students with payment, receipt, or attendance history will be marked inactive instead of permanently deleted.</p>
+            {% else %}
+                <p>This action cannot be undone. This student has no linked payments or attendance records.</p>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <button class="btn btn-danger-soft" type="submit">{% if has_linked_records %}Set Inactive{% else %}Yes, Delete Student{% endif %}</button>
+                <a class="btn btn-light-soft" href="{% url 'students:detail' student.pk %}">Keep Student</a>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

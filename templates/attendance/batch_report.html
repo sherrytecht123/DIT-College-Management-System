@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Attendance Report | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="attendance" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Batch Attendance Report</h1>
+                <p>Review attendance totals and percentage by batch.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'attendance:mark' %}">Mark Attendance</a>
+                <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Back to Attendance</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel">
+            <form class="student-filter-form" method="get">
+                <select class="form-select" name="course" id="id_course">
+                    <option value="">All courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course.pk }}" {% if filters.course == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="batch" id="id_batch">
+                    <option value="">All batches</option>
+                    {% for batch in batches %}
+                        <option value="{{ batch.pk }}" data-course="{{ batch.course_id }}" {% if filters.batch == batch.pk|stringformat:"s" %}selected{% endif %}>{{ batch.name }} ({{ batch.student_count|default:0 }} students)</option>
+                    {% endfor %}
+                </select>
+                <input class="form-control" type="date" name="date_from" value="{{ filters.date_from }}">
+                <input class="form-control" type="date" name="date_to" value="{{ filters.date_to }}">
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Generate</button>
+                    <a class="btn btn-light-soft" href="{% url 'attendance:batch_report' %}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="summary-grid module-summary-grid" aria-label="Attendance summary">
+            <article class="summary-card"><span>Total Students</span><strong>{{ summary.total_students }}</strong></article>
+            <article class="summary-card"><span>Total Present</span><strong>{{ summary.total_present }}</strong></article>
+            <article class="summary-card"><span>Total Absent</span><strong>{{ summary.total_absent }}</strong></article>
+            <article class="summary-card"><span>Total Leave</span><strong>{{ summary.total_leave }}</strong></article>
+            <article class="summary-card"><span>Attendance Percentage</span><strong>{{ summary.attendance_percentage }}%</strong></article>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Student Attendance</h2>
+                <span class="panel-meta">{{ student_rows|length }} students</span>
+            </div>
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student</th>
+                            <th>Father Name</th>
+                            <th>Present Count</th>
+                            <th>Absent Count</th>
+                            <th>Leave Count</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in student_rows %}
+                            <tr>
+                                <td>{{ row.student.roll_no }}</td>
+                                <td><a href="{% url 'students:detail' row.student.pk %}">{{ row.student.full_name }}</a></td>
+                                <td>{{ row.student.father_name|default:"-" }}</td>
+                                <td>{{ row.present }}</td>
+                                <td>{{ row.absent }}</td>
+                                <td>{{ row.leave }}</td>
+                                <td>{{ row.percentage }}%</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-state">Select filters to generate a batch report.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const courseSelect = document.getElementById("id_course");
+    const batchSelect = document.getElementById("id_batch");
+    const batchesUrl = "{% url 'attendance:api_batches' %}";
+
+    function setOptions(select, rows, placeholder) {
+        const selectedValue = select.value;
+        select.innerHTML = "";
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = placeholder;
+        select.appendChild(empty);
+        rows.forEach(function (row) {
+            const option = document.createElement("option");
+            option.value = row.id;
+            option.textContent = row.label || row.name;
+            if (String(row.id) === selectedValue) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+    }
+
+    async function loadBatches() {
+        if (!courseSelect.value) {
+            setOptions(batchSelect, [], "All batches");
+            return;
+        }
+        const response = await fetch(`${batchesUrl}?course_id=${courseSelect.value}`);
+        const data = await response.json();
+        setOptions(batchSelect, data.batches, "All batches");
+    }
+
+    if (courseSelect && batchSelect) {
+        courseSelect.addEventListener("change", loadBatches);
+    }
+});
+</script>
+{% endblock %}

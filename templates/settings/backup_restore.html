@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Backup & Restore | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="settings" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Backup & Restore</h1>
+                <p>Export data safely, validate backup files, and restore only after preview and confirmation.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Back</a>
+            </div>
+        </header>
+
+        <section class="dashboard-grid">
+            <article class="dashboard-panel">
+                <div class="panel-heading">
+                    <h2>Backup Export</h2>
+                </div>
+                <p class="text-muted">Create a safe JSON backup of college data. User passwords and secrets are not included.</p>
+                <div class="form-actions backup-actions">
+                    <form method="post" action="{% url 'settings_app:backup_export' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-pastel" type="submit">Create JSON Backup</button>
+                    </form>
+                    <a class="btn btn-light-soft" href="{% url 'settings_app:backup_download_latest' %}">Download Latest Backup</a>
+                    <form method="post" action="{% url 'settings_app:backup_open_folder' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-light-soft" type="submit">Open Backup Folder</button>
+                    </form>
+                </div>
+                <p class="backup-folder-path mb-0">
+                    <span>Backup folder:</span>
+                    <strong>{{ backup_folder }}</strong>
+                </p>
+                {% if latest_backup %}
+                    <p class="backup-folder-path mt-2 mb-0">
+                        <span>Latest backup:</span>
+                        <strong>{{ latest_backup.name }}</strong>
+                    </p>
+                    <p class="text-muted small mb-0">Created: {{ latest_backup.created_at }}</p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-panel">
+                <div class="panel-heading">
+                    <h2>Restore Backup</h2>
+                </div>
+                <p class="text-muted">Upload a JSON backup file to validate it first. Valid backups open a restore preview where you choose merge or replace mode and type RESTORE before anything is imported.</p>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input class="form-control mb-3" type="file" name="backup_file" accept="application/json,.json">
+                    <div class="form-actions">
+                        <button class="btn btn-pastel" type="submit">Validate Backup File</button>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">Restore never starts immediately after upload. A pre-restore backup is created automatically before confirmed imports.</p>
+                </form>
+            </article>
+        </section>
+
+        {% if validation_summary %}
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <h2>Backup File Summary</h2>
+                </div>
+                <div class="detail-list">
+                    <div><span>File Name</span><strong class="break-value">{{ validation_summary.file_name }}</strong></div>
+                    <div><span>Generated Date</span><strong class="break-value">{{ validation_summary.generated_at_display|default:"-" }}</strong></div>
+                    <div><span>Backup Version</span><strong>{{ validation_summary.backup_version|default:"-" }}</strong></div>
+                    <div><span>Colleges</span><strong>{{ validation_summary.colleges }}</strong></div>
+                    <div><span>Courses</span><strong>{{ validation_summary.courses }}</strong></div>
+                    <div><span>Batches</span><strong>{{ validation_summary.batches }}</strong></div>
+                    <div><span>Students</span><strong>{{ validation_summary.students }}</strong></div>
+                    <div><span>Fee Structures</span><strong>{{ validation_summary.fee_structures }}</strong></div>
+                    <div><span>Payments</span><strong>{{ validation_summary.payments }}</strong></div>
+                    <div><span>Receipts</span><strong>{{ validation_summary.receipts }}</strong></div>
+                    <div><span>Attendance Records</span><strong>{{ validation_summary.attendance }}</strong></div>
+                    <div><span>Settings</span><strong>{{ validation_summary.settings }}</strong></div>
+                </div>
+            </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Delete Selected {{ module_name }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section=active_section %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Delete Selected {{ module_name }}</h1>
+                <p>Review the selected records before confirming deletion.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{{ return_url }}">Cancel</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel delete-panel">
+            <h2>Are you sure you want to delete these selected records?</h2>
+            <p>{{ warning_text }}</p>
+            {% if protected_items %}
+                <div class="alert alert-warning">
+                    Some records are protected and will be skipped or handled safely.
+                </div>
+            {% endif %}
+
+            <div class="soft-list mb-3">
+                {% for item in items %}
+                    <div class="soft-list-row">
+                        <div>
+                            <strong>{{ item.label }}</strong>
+                            {% if item.detail %}<small>{{ item.detail }}</small>{% endif %}
+                        </div>
+                        {% if item.warning %}<span class="status-pill status-leave">{{ item.warning }}</span>{% endif %}
+                    </div>
+                {% empty %}
+                    <p class="empty-state">No records selected.</p>
+                {% endfor %}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="confirm" value="1">
+                <input type="hidden" name="ids" value="{{ ids }}">
+                <input type="hidden" name="return_url" value="{{ return_url }}">
+                <button class="btn btn-danger-soft" type="submit" {% if not items %}disabled{% endif %}>Confirm Delete</button>
+                <a class="btn btn-light-soft" href="{{ return_url }}">Cancel</a>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

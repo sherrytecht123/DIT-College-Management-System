@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Restore Result | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="settings" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Restore Result</h1>
+                <p>Pre-restore backup saved before import.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'settings_app:backup' %}">Back to Backup</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <h2>{% if failed %}Restore Failed{% elif result.warnings %}Restore Completed With Warnings{% else %}Restore Completed Successfully{% endif %}</h2>
+            </div>
+            <div class="detail-list">
+                <div class="span-2"><span>Pre-Restore Backup</span><strong>{{ pre_restore_path }}</strong></div>
+                {% if mode %}<div><span>Restore Mode</span><strong>{{ mode|title }}</strong></div>{% endif %}
+                {% if error %}<div class="span-2"><span>Error</span><strong>{{ error }}</strong></div>{% endif %}
+            </div>
+        </section>
+
+        {% if result %}
+            <section class="dashboard-panel table-panel">
+                <div class="panel-heading"><h2>Import Summary</h2></div>
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle">
+                        <thead>
+                            <tr><th>Section</th><th>Created</th><th>Updated</th><th>Skipped</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result_rows %}
+                                <tr>
+                                    <td>{{ row.label }}</td>
+                                    <td>{{ row.created }}</td>
+                                    <td>{{ row.updated }}</td>
+                                    <td>{{ row.skipped }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {% if result.warnings %}
+                <section class="dashboard-panel">
+                    <div class="panel-heading"><h2>Warnings</h2></div>
+                    <ul class="mb-0">
+                        {% for warning in result.warnings %}
+                            <li>{{ warning }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

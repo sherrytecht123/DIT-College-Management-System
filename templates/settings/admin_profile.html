@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load media_extras %}
+{% block title %}Admin Profile | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+  {% include "partials/sidebar.html" with active_section="settings" %}
+  <div class="dashboard-main">
+    <header class="dashboard-topbar">
+      <div>
+        <h1>Admin Profile</h1>
+        <p>Update your admin contact details.</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-light-soft" href="{% url 'settings_app:change_password' %}">Change Password</a>
+        <a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Back</a>
+      </div>
+    </header>
+
+    <section class="dashboard-panel form-panel">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if profile.profile_image|file_exists %}
+          <div class="mb-3">
+            <img class="settings-logo-preview" src="{{ profile.profile_image.url }}" alt="{{ user.username }}">
+          </div>
+        {% endif %}
+
+        <div class="student-form-grid">
+          {% for field in user_form %}
+            <div class="form-field">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <div class="form-field">
+            <label class="form-label" for="{{ profile_form.phone.id_for_label }}">{{ profile_form.phone.label }}</label>
+            {{ profile_form.phone }}
+            {% for error in profile_form.phone.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="{{ profile_form.profile_image.id_for_label }}">{{ profile_form.profile_image.label }}</label>
+            {{ profile_form.profile_image }}
+            {% for error in profile_form.profile_image.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Role</label>
+            <input class="form-control" value="{{ profile.get_role_display }}" readonly>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">College</label>
+            <input class="form-control" value="{{ display_college }}" readonly>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-pastel" type="submit">Save Profile</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

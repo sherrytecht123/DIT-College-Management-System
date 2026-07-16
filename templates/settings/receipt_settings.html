@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Receipt Settings | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="settings" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Receipt Settings</h1>
+                <p>Configure receipt prefix, footer, currency, logo, and signature.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Back</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel form-panel">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="student-form-grid">
+                    {% for field in form %}
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="form-field">
+                                <label class="toggle-field" for="{{ field.id_for_label }}">
+                                    {{ field }}
+                                    <span>{{ field.label }}</span>
+                                </label>
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="form-field">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-pastel" type="submit">Save Receipt Settings</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

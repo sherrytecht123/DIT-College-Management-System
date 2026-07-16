@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Delete Payment | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}<div class="dashboard-shell">{% include "partials/sidebar.html" with active_section="payments" %}<div class="dashboard-main"><header class="dashboard-topbar"><div><h1>Delete Payment</h1><p>Confirm before removing this payment and receipt.</p></div></header><section class="dashboard-panel delete-panel"><h2>Delete {{ payment.receipt_no }}?</h2><form method="post">{% csrf_token %}<button class="btn btn-danger-soft" type="submit">Yes, Delete</button><a class="btn btn-light-soft" href="{% url 'payments:detail' payment.pk %}">Cancel</a></form></section></div></div>{% endblock %}

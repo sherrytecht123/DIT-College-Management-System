@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Attendance | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="attendance" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Edit Attendance</h1>
+                <p>{{ record.student.roll_no }} - {{ record.student.full_name }} - {{ record.batch.name }}</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Back to Attendance</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel form-panel">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="student-form-grid">
+                    {% for field in form %}
+                        <div class="form-field {% if field.name == 'remarks' %}span-2{% endif %}">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-pastel" type="submit">Save Attendance</button>
+                    <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

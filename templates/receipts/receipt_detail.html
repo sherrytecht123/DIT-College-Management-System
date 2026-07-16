@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ receipt.receipt_number }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page receipt-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="receipts" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar no-print"><div><h1>Receipt {{ receipt.receipt_number }}</h1><p>Printable student payment receipt.</p></div><div class="topbar-actions"><button class="btn btn-pastel" onclick="window.print()" type="button">Print</button><a class="btn btn-light-soft" href="{% url 'receipts:list' %}">Back</a></div></header>
+        {% include "receipts/receipt_body.html" %}
+    </div>
+</div>
+{% endblock %}

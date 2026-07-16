@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="attendance" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Mark Attendance</h1>
+                <p>Select course, batch, and date to mark students.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Back to Attendance</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel">
+            <form class="student-filter-form" method="get">
+                <select class="form-select" name="course" id="id_course">
+                    <option value="">Select course</option>
+                    {% for course in selection_form.fields.course.queryset %}
+                        <option value="{{ course.pk }}" {% if selection_form.course.value == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="batch" id="id_batch">
+                    <option value="">Select batch</option>
+                    {% for batch in selection_form.fields.batch.queryset %}
+                        <option value="{{ batch.pk }}" {% if selection_form.batch.value == batch.pk|stringformat:"s" %}selected{% endif %}>{{ batch.name }} ({{ batch.student_count|default:0 }} students)</option>
+                    {% endfor %}
+                </select>
+                <input class="form-control" type="date" name="date" id="id_date" value="{{ selected_date_iso }}">
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Load Students</button>
+                    <a class="btn btn-light-soft" href="{% url 'attendance:mark' %}">Reset</a>
+                </div>
+            </form>
+            {% if selection_form.errors %}
+                <div class="alert alert-danger mt-3">{{ selection_form.errors }}</div>
+            {% endif %}
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>{% if selected_batch %}{{ selected_batch.name }}{% else %}Student Attendance{% endif %}</h2>
+                <span class="panel-meta">{{ selected_date|date:"M d, Y" }}</span>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="course" value="{{ selection_form.course.value|default:'' }}">
+                <input type="hidden" name="batch" value="{{ selection_form.batch.value|default:'' }}">
+                <input type="hidden" name="date" value="{{ selected_date_iso }}">
+                <input type="hidden" name="save_attendance" value="1">
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle attendance-mark-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Father Name</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr>
+                                    <td>{{ row.student.roll_no }}</td>
+                                    <td>{{ row.student.full_name }}</td>
+                                    <td>{{ row.student.father_name|default:"-" }}</td>
+                                    <td>
+                                        <select class="form-select attendance-status-select" name="status_{{ row.student.pk }}">
+                                            {% for value, label in status_choices %}
+                                                <option value="{{ value }}" {% if row.status == value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><input class="form-control" type="text" name="remarks_{{ row.student.pk }}" value="{{ row.remarks }}" placeholder="Optional remarks"></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="empty-state">{{ empty_message }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if rows %}
+                    <div class="form-actions">
+                        <button class="btn btn-pastel" type="submit">Save Attendance</button>
+                        <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Cancel</a>
+                    </div>
+                {% endif %}
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const courseSelect = document.getElementById("id_course");
+    const batchSelect = document.getElementById("id_batch");
+    const batchesUrl = "{% url 'attendance:api_batches' %}";
+
+    function setOptions(select, rows, placeholder) {
+        const selectedValue = select.value;
+        select.innerHTML = "";
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = placeholder;
+        select.appendChild(empty);
+        rows.forEach(function (row) {
+            const option = document.createElement("option");
+            option.value = row.id;
+            option.textContent = row.label || row.name;
+            if (String(row.id) === selectedValue) {
+                option.selected = true;
+            }
+            select.appendChild(option);
+        });
+    }
+
+    async function loadBatches() {
+        if (!courseSelect.value) {
+            setOptions(batchSelect, [], "Select course first");
+            return;
+        }
+        const response = await fetch(`${batchesUrl}?course_id=${courseSelect.value}`);
+        const data = await response.json();
+        setOptions(batchSelect, data.batches, "Select batch");
+    }
+
+    if (courseSelect && batchSelect) {
+        courseSelect.addEventListener("change", loadBatches);
+    }
+});
+</script>
+{% endblock %}

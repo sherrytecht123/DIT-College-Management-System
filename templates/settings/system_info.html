@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}System Information | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">{% include "partials/sidebar.html" with active_section="settings" %}
+<div class="dashboard-main"><header class="dashboard-topbar"><div><h1>System Information</h1><p>Readonly application and database summary.</p></div><div class="topbar-actions"><a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Back</a></div></header>
+<section class="dashboard-panel"><div class="detail-list">{% for label,value in info.items %}<div><span>{{ label }}</span><strong>{{ value }}</strong></div>{% endfor %}</div></section>
+</div></div>
+{% endblock %}

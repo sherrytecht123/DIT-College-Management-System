@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ batch.name }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="batches" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>{{ batch.name }}</h1>
+                <p>{{ batch.course.name }}{% if batch.timing %} · {{ batch.timing }}{% endif %}</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'batches:edit' batch.pk %}">Edit Batch</a>
+                <a class="btn btn-light-soft" href="{% url 'batches:list' %}">Back</a>
+            </div>
+        </header>
+
+        <section class="summary-grid module-summary-grid">
+            <article class="summary-card"><span>Total Students</span><strong>{{ batch.total_students }}</strong></article>
+            <article class="summary-card"><span>Course</span><strong>{{ batch.course.name }}</strong></article>
+            <article class="summary-card"><span>Timing</span><strong>{{ batch.timing|default:"-" }}</strong></article>
+            <article class="summary-card"><span>Status</span><strong>{{ batch.get_status_display }}</strong></article>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Batch Details</h2></div>
+            <div class="detail-list">
+                <div><span>Batch Name</span><strong>{{ batch.name }}</strong></div>
+                <div><span>Course</span><strong>{{ batch.course.name }}</strong></div>
+                <div><span>Start Date</span><strong>{{ batch.start_date|date:"M d, Y"|default:"-" }}</strong></div>
+                <div><span>End Date</span><strong>{{ batch.end_date|date:"M d, Y"|default:"-" }}</strong></div>
+                <div><span>Timing</span><strong>{{ batch.timing|default:"-" }}</strong></div>
+                <div><span>Status</span><strong>{{ batch.get_status_display }}</strong></div>
+            </div>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Students In This Batch</h2></div>
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Gender</th><th>Phone</th><th>Total Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>{{ student.roll_no }}</td>
+                                <td><a href="{% url 'students:detail' student.pk %}">{{ student.full_name }}</a></td>
+                                <td>{{ student.father_name|default:"-" }}</td>
+                                <td>{{ student.get_gender_display }}</td>
+                                <td>{{ student.phone|default:"-" }}</td>
+                                <td>Rs {{ student.total_fee|floatformat:0 }}</td>
+                                <td>Rs {{ student.total_paid|floatformat:0 }}</td>
+                                <td>Rs {{ student.remaining_balance|floatformat:0 }}</td>
+                                <td><span class="status-pill status-{{ student.status }}">{{ student.get_status_display }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="9" class="empty-state">No students found in this batch.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

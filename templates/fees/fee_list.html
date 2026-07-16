@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Fees | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="fees" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div><h1>Fees</h1><p>Manage course fee structures.</p></div>
+            <div class="topbar-actions"><a class="btn btn-pastel" href="{% url 'fees:add' %}">Add Fee Structure</a></div>
+        </header>
+        <section class="dashboard-panel table-panel">
+            <form class="student-filter-form compact-filter-form" method="get">
+                <input class="dashboard-search" name="q" value="{{ filters.q }}" placeholder="Search by course or batch name">
+                <select class="form-select" name="course">
+                    <option value="">All courses</option>
+                    {% for course in courses %}<option value="{{ course.id }}" {% if filters.course == course.id|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>{% endfor %}
+                </select>
+                <select class="form-select" name="batch">
+                    <option value="">All batches</option>
+                    {% for batch in batches %}<option value="{{ batch.id }}" {% if filters.batch == batch.id|stringformat:"s" %}selected{% endif %}>{{ batch.name }}</option>{% endfor %}
+                </select>
+                <div class="filter-actions"><button class="btn btn-pastel" type="submit">Filter</button><a class="btn btn-light-soft" href="{% url 'fees:list' %}">Reset</a></div>
+            </form>
+        </section>
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Fee Structure List</h2></div>
+            <form method="post" action="{% url 'fees:bulk_delete' %}" data-bulk-form>
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ request.get_full_path }}">
+                {% include "partials/bulk_actions.html" %}
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead><tr><th class="bulk-check"><input type="checkbox" data-select-all aria-label="Select all fee structures"></th><th>Course</th><th>Batch</th><th>Admission Fee</th><th>Tuition Fee</th><th>Examination Fee</th><th>Registration Fee</th><th>Other Fee</th><th>Total Fee</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        {% for fee in fees %}
+                        <tr>
+                            <td class="bulk-check"><input type="checkbox" name="selected_ids" value="{{ fee.pk }}" data-row-checkbox aria-label="Select {{ fee.course.name }} {{ fee.batch.name }}"></td>
+                            <td>{{ fee.course.name }}</td>
+                            <td>{{ fee.batch.name|default:"-" }}</td>
+                            <td>Rs {{ fee.admission_fee|floatformat:0 }}</td>
+                            <td>Rs {{ fee.tuition_fee|floatformat:0 }}</td>
+                            <td>Rs {{ fee.examination_fee|floatformat:0 }}</td>
+                            <td>Rs {{ fee.registration_fee|floatformat:0 }}</td>
+                            <td>Rs {{ fee.other_fee|floatformat:0 }}</td>
+                            <td>Rs {{ fee.admission_fee|add:fee.tuition_fee|add:fee.examination_fee|add:fee.registration_fee|add:fee.other_fee|floatformat:0 }}</td>
+                            <td><div class="action-links"><a href="{% url 'fees:detail' fee.pk %}">View</a><a href="{% url 'fees:edit' fee.pk %}">Edit</a><a class="danger-link" href="{% url 'fees:delete' fee.pk %}">Delete</a></div></td>
+                        </tr>
+                        {% empty %}<tr><td colspan="10" class="empty-state">No fee structures found.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

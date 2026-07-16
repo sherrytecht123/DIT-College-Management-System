@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Courses | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="courses" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Courses</h1>
+                <p>Manage course offerings, fees, batches, and enrolled students.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'courses:add' %}">Add Course</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-soft" type="submit">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="dashboard-panel table-panel">
+            <form class="student-filter-form compact-filter-form" method="get">
+                <input class="dashboard-search" type="search" name="q" value="{{ filters.q }}" placeholder="Search by course name or duration">
+                <select class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Filter</button>
+                    <a class="btn btn-light-soft" href="{% url 'courses:list' %}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Course List</h2>
+                <span class="panel-meta">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span>
+            </div>
+            <form method="post" action="{% url 'courses:bulk_delete' %}" data-bulk-form>
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ request.get_full_path }}">
+                {% include "partials/bulk_actions.html" %}
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead>
+                        <tr>
+                            <th class="bulk-check"><input type="checkbox" data-select-all aria-label="Select all courses"></th>
+                            <th>Course Name</th>
+                            <th>Duration</th>
+                            <th>Total Fee</th>
+                            <th>Status</th>
+                            <th>Total Batches</th>
+                            <th>Total Students</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td class="bulk-check"><input type="checkbox" name="selected_ids" value="{{ course.pk }}" data-row-checkbox aria-label="Select {{ course.name }}"></td>
+                                <td>{{ course.name }}</td>
+                                <td>{{ course.duration|default:"-" }}</td>
+                                <td>Rs {{ course.total_fee|floatformat:0 }}</td>
+                                <td><span class="status-pill status-{{ course.status }}">{{ course.get_status_display }}</span></td>
+                                <td>{{ course.total_batches }}</td>
+                                <td>{{ course.total_students }}</td>
+                                <td>
+                                    <div class="action-links">
+                                        <a href="{% url 'courses:detail' course.pk %}">View</a>
+                                        <a href="{% url 'courses:edit' course.pk %}">Edit</a>
+                                        <a class="danger-link" href="{% url 'courses:delete' course.pk %}">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="empty-state">No courses found. Add a course to begin.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </form>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="pagination-wrap" aria-label="Course pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&status={{ filters.status }}">Previous</a>
+                    {% endif %}
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&status={{ filters.status }}">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load media_extras %}
+<aside class="dashboard-sidebar">
+    <div class="sidebar-brand">
+        {% if app_college.logo|file_exists %}
+            <img class="brand-logo" src="{{ app_college.logo.url }}" alt="{{ app_college.name }}">
+        {% else %}
+            <span class="brand-mark">{{ app_college_initials }}</span>
+        {% endif %}
+        <div>
+            <strong>{{ app_college.short_name|default:"National College" }}</strong>
+            <small>{{ app_college.subtitle|default:"Science and Technology" }}</small>
+        </div>
+    </div>
+    <nav class="sidebar-menu" aria-label="Main navigation">
+        <a class="{% if active_section == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+        <a class="{% if active_section == 'students' %}active{% endif %}" href="{% url 'students:list' %}">Students</a>
+        <a class="{% if active_section == 'courses' %}active{% endif %}" href="{% url 'courses:list' %}">Courses</a>
+        <a class="{% if active_section == 'batches' %}active{% endif %}" href="{% url 'batches:list' %}">Batches</a>
+        <a class="{% if active_section == 'fees' %}active{% endif %}" href="{% url 'fees:list' %}">Fees</a>
+        <a class="{% if active_section == 'payments' %}active{% endif %}" href="{% url 'payments:list' %}">Payments</a>
+        <a class="{% if active_section == 'attendance' %}active{% endif %}" href="{% url 'attendance:list' %}">Attendance</a>
+        <a class="{% if active_section == 'reports' %}active{% endif %}" href="{% url 'reports:dashboard' %}">Reports</a>
+        <a class="{% if active_section == 'receipts' %}active{% endif %}" href="{% url 'receipts:list' %}">Receipts</a>
+        <a class="{% if active_section == 'settings' %}active{% endif %}" href="{% url 'settings_app:dashboard' %}">Settings</a>
+    </nav>
+    {% if user.is_authenticated %}
+        <form class="sidebar-logout" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    {% endif %}
+</aside>

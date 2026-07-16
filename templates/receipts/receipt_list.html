@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Receipts | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="receipts" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar"><div><h1>Receipts</h1><p>View and print payment receipts.</p></div></header>
+        <section class="dashboard-panel table-panel">
+            <form class="student-filter-form" method="get">
+                <input class="dashboard-search" name="q" value="{{ filters.q }}" placeholder="Search name, father name, roll no, phone, CNIC, receipt">
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Search</button>
+                    <a class="btn btn-light-soft" href="{% url 'receipts:list' %}">Reset</a>
+                </div>
+            </form>
+        </section>
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Receipt List</h2><span class="panel-meta">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span></div>
+            <form method="post" action="{% url 'receipts:bulk_delete' %}" data-bulk-form>
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ request.get_full_path }}">
+                {% include "partials/bulk_actions.html" %}
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead><tr><th class="bulk-check"><input type="checkbox" data-select-all aria-label="Select all receipts"></th><th>Receipt Number</th><th>Student</th><th>Father Name</th><th>Roll No</th><th>Paid Amount</th><th>Payment Date</th><th>Generated At</th><th>Actions</th></tr></thead>
+                    <tbody>{% for receipt in receipts %}<tr>
+                        <td class="bulk-check"><input type="checkbox" name="selected_ids" value="{{ receipt.pk }}" data-row-checkbox aria-label="Select {{ receipt.receipt_number }}"></td>
+                        <td>{{ receipt.receipt_number }}</td><td>{{ receipt.payment.student.full_name }}</td><td>{{ receipt.payment.student.father_name|default:"-" }}</td><td>{{ receipt.payment.student.roll_no }}</td><td>Rs {{ receipt.payment.paid_amount|floatformat:0 }}</td><td>{{ receipt.payment.payment_date|date:"M d, Y" }}</td><td>{{ receipt.generated_at|date:"M d, Y h:i A" }}</td>
+                        <td><div class="action-links"><a href="{% url 'receipts:detail' receipt.pk %}">View</a><a href="{% url 'receipts:print' receipt.pk %}">Print</a></div></td>
+                    </tr>{% empty %}<tr><td colspan="9" class="empty-state">No receipts found.</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            </form>
+            {% if page_obj.paginator.num_pages > 1 %}<nav class="pagination-wrap">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}">Previous</a>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}">Next</a>{% endif %}</nav>{% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

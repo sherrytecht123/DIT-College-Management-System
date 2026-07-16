@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.name }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="courses" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>{{ course.name }}</h1>
+                <p>{{ course.duration|default:"Duration not set" }} · Rs {{ course.total_fee|floatformat:0 }}</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'courses:edit' course.pk %}">Edit Course</a>
+                <a class="btn btn-light-soft" href="{% url 'courses:list' %}">Back</a>
+            </div>
+        </header>
+
+        <section class="summary-grid module-summary-grid">
+            <article class="summary-card"><span>Total Batches</span><strong>{{ course.total_batches }}</strong></article>
+            <article class="summary-card"><span>Total Students</span><strong>{{ course.total_students }}</strong></article>
+            <article class="summary-card"><span>Total Fee</span><strong>Rs {{ course.total_fee|floatformat:0 }}</strong></article>
+            <article class="summary-card"><span>Status</span><strong>{{ course.get_status_display }}</strong></article>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Course Details</h2></div>
+            <div class="detail-list">
+                <div><span>Course Name</span><strong>{{ course.name }}</strong></div>
+                <div><span>Duration</span><strong>{{ course.duration|default:"-" }}</strong></div>
+                <div><span>Total Fee</span><strong>Rs {{ course.total_fee|floatformat:0 }}</strong></div>
+                <div><span>Status</span><strong>{{ course.get_status_display }}</strong></div>
+                <div class="span-2"><span>Description</span><strong>{{ course.description|default:"No description provided." }}</strong></div>
+            </div>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Batches Under This Course</h2></div>
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead><tr><th>Batch</th><th>Timing</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Students</th></tr></thead>
+                    <tbody>
+                        {% for batch in batches %}
+                            <tr>
+                                <td><a href="{% url 'batches:detail' batch.pk %}">{{ batch.name }}</a></td>
+                                <td>{{ batch.timing|default:"-" }}</td>
+                                <td>{{ batch.start_date|date:"M d, Y"|default:"-" }}</td>
+                                <td>{{ batch.end_date|date:"M d, Y"|default:"-" }}</td>
+                                <td><span class="status-pill status-{{ batch.status }}">{{ batch.get_status_display }}</span></td>
+                                <td>{{ batch.students.count }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="empty-state">No batches found for this course.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading"><h2>Students Under This Course</h2></div>
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead><tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Batch</th><th>Total Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td>{{ student.roll_no }}</td>
+                                <td><a href="{% url 'students:detail' student.pk %}">{{ student.full_name }}</a></td>
+                                <td>{{ student.father_name|default:"-" }}</td>
+                                <td>{{ student.batch.name }}</td>
+                                <td>Rs {{ student.total_fee|floatformat:0 }}</td>
+                                <td>Rs {{ student.total_paid|floatformat:0 }}</td>
+                                <td>Rs {{ student.remaining_balance|floatformat:0 }}</td>
+                                <td><span class="status-pill status-{{ student.status }}">{{ student.get_status_display }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="8" class="empty-state">No students found for this course.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

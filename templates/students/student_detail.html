@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load media_extras %}
+
+{% block title %}{{ student.full_name }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="students" %}
+
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>{{ student.full_name }}</h1>
+                <p>Roll No {{ student.roll_no }} · {{ student.course.name }} · {{ student.batch.name }}</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'payments:add' %}?student={{ student.pk }}">Record Payment</a>
+                <a class="btn btn-pastel" href="{% url 'students:edit' student.pk %}">Edit Student</a>
+                <a class="btn btn-light-soft" href="{% url 'students:list' %}">Back</a>
+            </div>
+        </header>
+
+        <section class="profile-grid">
+            <article class="dashboard-panel profile-card">
+                {% if student.photo|file_exists %}
+                    <img class="student-profile-photo" src="{{ student.photo.url }}" alt="{{ student.full_name }}">
+                {% else %}
+                    <div class="student-profile-photo placeholder-profile">{{ student.full_name|slice:":1" }}</div>
+                {% endif %}
+                <h2>{{ student.full_name }}</h2>
+                <p>{{ student.father_name|default:"Father name not provided" }}</p>
+                <span class="status-pill status-{{ student.status }}">{{ student.get_status_display }}</span>
+            </article>
+
+            <article class="dashboard-panel detail-card">
+                <div class="detail-list">
+                    <div><span>Roll No</span><strong>{{ student.roll_no }}</strong></div>
+                    <div><span>Gender</span><strong>{{ student.get_gender_display }}</strong></div>
+                    <div><span>Phone</span><strong>{{ student.phone|default:"-" }}</strong></div>
+                    <div><span>CNIC</span><strong>{{ student.cnic|default:"-" }}</strong></div>
+                    <div><span>Course</span><strong>{{ student.course.name }}</strong></div>
+                    <div><span>Batch</span><strong>{{ student.batch.name }}</strong></div>
+                    <div><span>Admission Date</span><strong>{{ student.admission_date|date:"M d, Y"|default:"-" }}</strong></div>
+                    <div><span>Total Fee</span><strong>Rs {{ student.total_fee|floatformat:0 }}</strong></div>
+                    <div><span>Total Paid</span><strong>Rs {{ student.total_paid|floatformat:0 }}</strong></div>
+                    <div><span>Remaining Balance</span><strong>Rs {{ student.remaining_balance|floatformat:0 }}</strong></div>
+                    <div class="span-2"><span>Address</span><strong>{{ student.address|default:"-" }}</strong></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Payment History</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table dashboard-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Receipt No</th>
+                            <th>Date</th>
+                            <th>Paid Amount</th>
+                            <th>Method</th>
+                            <th>Received By</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td><a href="{% url 'payments:detail' payment.pk %}">{{ payment.receipt_no }}</a></td>
+                                <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                <td>Rs {{ payment.paid_amount|floatformat:0 }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td>{{ payment.received_by|default:"-" }}</td>
+                                <td>{{ payment.remarks|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-state">No payments recorded for this student.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <h2>Attendance Summary</h2>
+            </div>
+            <div class="attendance-summary-grid">
+                <article class="summary-card"><span>Present</span><strong>{{ attendance_summary.present }}</strong></article>
+                <article class="summary-card"><span>Absent</span><strong>{{ attendance_summary.absent }}</strong></article>
+                <article class="summary-card"><span>Leave</span><strong>{{ attendance_summary.leave }}</strong></article>
+                <article class="summary-card"><span>Attendance</span><strong>{{ attendance_summary.percentage }}%</strong></article>
+            </div>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Latest Attendance</h2>
+                <a class="btn btn-light-soft" href="{% url 'attendance:mark' %}?course={{ student.course_id }}&batch={{ student.batch_id }}">Mark Attendance</a>
+            </div>
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in latest_attendance %}
+                            <tr>
+                                <td>{{ record.date|date:"M d, Y" }}</td>
+                                <td><span class="status-pill status-{{ record.status }}">{{ record.get_status_display }}</span></td>
+                                <td>{{ record.remarks|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="empty-state">No attendance records found for this student.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

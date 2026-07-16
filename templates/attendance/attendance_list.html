@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="attendance" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Attendance</h1>
+                <p>Track daily attendance by course, batch, date, and status.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'attendance:mark' %}">Mark Attendance</a>
+                <a class="btn btn-light-soft" href="{% url 'attendance:batch_report' %}">Batch Report</a>
+            </div>
+        </header>
+
+        <section class="dashboard-panel">
+            <form class="student-filter-form" method="get">
+                <input class="dashboard-search" type="search" name="q" value="{{ filters.q }}" placeholder="Search name, father name, roll no, phone, CNIC...">
+                <input class="form-control" type="date" name="date" value="{{ filters.date }}">
+                <select class="form-select" name="course" id="id_filter_course">
+                    <option value="">All courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course.pk }}" {% if filters.course == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="batch" id="id_filter_batch">
+                    <option value="">All batches</option>
+                    {% for batch in batches %}
+                        <option value="{{ batch.pk }}" data-course="{{ batch.course_id }}" {% if filters.batch == batch.pk|stringformat:"s" %}selected{% endif %}>{{ batch.name }} ({{ batch.student_count|default:0 }} students)</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Filter</button>
+                    <a class="btn btn-light-soft" href="{% url 'attendance:list' %}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Attendance Records</h2>
+                <span class="panel-meta">{{ page_obj.paginator.count }} records</span>
+            </div>
+            <form method="post" action="{% url 'attendance:bulk_delete' %}" data-bulk-form>
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ request.get_full_path }}">
+                {% include "partials/bulk_actions.html" %}
+            <div class="table-responsive">
+                <table class="table dashboard-table align-middle">
+                    <thead>
+                        <tr>
+                            <th class="bulk-check"><input type="checkbox" data-select-all aria-label="Select all attendance records"></th>
+                            <th>Date</th>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Father Name</th>
+                            <th>Course</th>
+                            <th>Batch</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in attendance_records %}
+                            <tr>
+                                <td class="bulk-check"><input type="checkbox" name="selected_ids" value="{{ record.pk }}" data-row-checkbox aria-label="Select attendance {{ record.student.full_name }} {{ record.date }}"></td>
+                                <td>{{ record.date|date:"M d, Y" }}</td>
+                                <td>{{ record.student.roll_no }}</td>
+                                <td><a href="{% url 'students:detail' record.student.pk %}">{{ record.student.full_name }}</a></td>
+                                <td>{{ record.student.father_name|default:"-" }}</td>
+                                <td>{{ record.student.course.name }}</td>
+                                <td>{{ record.batch.name }}</td>
+                                <td><span class="status-pill status-{{ record.status }}">{{ record.get_status_display }}</span></td>
+                                <td>{{ record.remarks|default:"-" }}</td>
+                                <td>
+                                    <div class="action-links">
+                                        <a href="{% url 'attendance:edit' record.pk %}">Edit</a>
+                                        <a class="danger-link" href="{% url 'attendance:delete' record.pk %}">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="empty-state">No attendance records found for these filters. Mark attendance first or reset the filters.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </form>
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination-wrap" aria-label="Attendance pagination">
+                    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&course={{ filters.course }}&batch={{ filters.batch }}&date={{ filters.date }}&status={{ filters.status }}">Previous</a>{% endif %}
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&course={{ filters.course }}&batch={{ filters.batch }}&date={{ filters.date }}&status={{ filters.status }}">Next</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

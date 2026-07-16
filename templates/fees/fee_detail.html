@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Fee Structure | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="fees" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar"><div><h1>{{ fee.course.name }}</h1><p>Fee structure details.</p></div><div class="topbar-actions"><a class="btn btn-pastel" href="{% url 'fees:edit' fee.pk %}">Edit</a><a class="btn btn-light-soft" href="{% url 'fees:list' %}">Back</a></div></header>
+        <section class="dashboard-panel"><div class="detail-list">
+            <div><span>Course</span><strong>{{ fee.course.name }}</strong></div>
+            <div><span>Batch</span><strong>{{ fee.batch.name|default:"-" }}</strong></div>
+            <div><span>Admission Fee</span><strong>Rs {{ fee.admission_fee|floatformat:0 }}</strong></div>
+            <div><span>Tuition Fee</span><strong>Rs {{ fee.tuition_fee|floatformat:0 }}</strong></div>
+            <div><span>Examination Fee</span><strong>Rs {{ fee.examination_fee|floatformat:0 }}</strong></div>
+            <div><span>Registration Fee</span><strong>Rs {{ fee.registration_fee|floatformat:0 }}</strong></div>
+            <div><span>Other Fee</span><strong>Rs {{ fee.other_fee|floatformat:0 }}</strong></div>
+            <div class="span-2"><span>Total Fee</span><strong>Rs {{ total_fee|floatformat:0 }}</strong></div>
+        </div></section>
+    </div>
+</div>
+{% endblock %}

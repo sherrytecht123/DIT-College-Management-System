@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Restore Preview | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="settings" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Restore Preview</h1>
+                <p>Review the backup summary and choose a safe restore mode.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-light-soft" href="{% url 'settings_app:backup' %}">Back to Backup</a>
+            </div>
+        </header>
+
+        <section class="dashboard-grid">
+            <article class="dashboard-panel">
+                <div class="panel-heading"><h2>Backup Summary</h2></div>
+                <div class="detail-list">
+                    <div><span>File Name</span><strong class="break-value">{{ summary.file_name }}</strong></div>
+                    <div><span>Generated Date</span><strong class="break-value">{{ summary.generated_at_display|default:"-" }}</strong></div>
+                    <div><span>Backup Version</span><strong>{{ summary.backup_version|default:"-" }}</strong></div>
+                    <div><span>Colleges</span><strong>{{ summary.colleges }}</strong></div>
+                    <div><span>Courses</span><strong>{{ summary.courses }}</strong></div>
+                    <div><span>Batches</span><strong>{{ summary.batches }}</strong></div>
+                    <div><span>Students</span><strong>{{ summary.students }}</strong></div>
+                    <div><span>Fee Structures</span><strong>{{ summary.fee_structures }}</strong></div>
+                    <div><span>Payments</span><strong>{{ summary.payments }}</strong></div>
+                    <div><span>Receipts</span><strong>{{ summary.receipts }}</strong></div>
+                    <div><span>Attendance Records</span><strong>{{ summary.attendance }}</strong></div>
+                    <div><span>Settings</span><strong>{{ summary.settings }}</strong></div>
+                </div>
+                {% if summary.missing_sections %}
+                    <p class="text-muted mt-3 mb-0">Missing sections in this backup: {{ summary.missing_sections|join:", " }}. Restore can continue, but missing sections will be skipped.</p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-panel">
+                <div class="panel-heading"><h2>Restore Mode</h2></div>
+                <form method="post" action="{% url 'settings_app:restore_import' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="restore_mode">Restore mode</label>
+                        <select class="form-select" id="restore_mode" name="restore_mode">
+                            <option value="merge" selected>Merge / Update Restore</option>
+                            <option value="replace">Replace Operational Data</option>
+                        </select>
+                    </div>
+                    <div class="restore-note soft-warning mb-3">
+                        <strong>Merge / Update Restore is recommended.</strong>
+                        <p class="mb-0 text-muted">It creates missing records, updates matching records, and avoids duplicates where possible.</p>
+                    </div>
+                    <div class="restore-note soft-danger mb-3">
+                        <strong>Replace Operational Data warning</strong>
+                        <p class="mb-0 text-muted">This will replace current operational data: attendance, receipts, payments, students, fee structures, batches, and courses.</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="confirmation">Type RESTORE to continue</label>
+                        <input class="form-control" id="confirmation" name="confirmation" autocomplete="off" placeholder="RESTORE">
+                    </div>
+                    <button class="btn btn-pastel" type="submit">Restore Backup</button>
+                </form>
+            </article>
+        </section>
+    </div>
+</div>
+{% endblock %}

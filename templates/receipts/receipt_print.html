@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Print Receipt {{ receipt.receipt_number }} | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}receipt-page{% endblock %}
+{% block content %}
+<main class="print-only-shell">
+    {% include "receipts/receipt_body.html" %}
+    <div class="print-actions no-print">
+        <button class="btn btn-pastel" onclick="window.print()" type="button">Print</button>
+        <a class="btn btn-light-soft" href="{% url 'receipts:detail' receipt.pk %}">Back</a>
+    </div>
+</main>
+{% endblock %}

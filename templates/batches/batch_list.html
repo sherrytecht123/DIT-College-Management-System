@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Batches | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" with active_section="batches" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Batches</h1>
+                <p>Manage class batches, schedules, and course groups.</p>
+            </div>
+            <div class="topbar-actions">
+                <a class="btn btn-pastel" href="{% url 'batches:add' %}">Add Batch</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-soft" type="submit">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="dashboard-panel table-panel">
+            <form class="student-filter-form compact-filter-form" method="get">
+                <input class="dashboard-search" type="search" name="q" value="{{ filters.q }}" placeholder="Search by batch name or course name">
+                <select class="form-select" name="course">
+                    <option value="">All courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course.id }}" {% if filters.course == course.id|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>
+                    {% endfor %}
+                </select>
+                <select class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <div class="filter-actions">
+                    <button class="btn btn-pastel" type="submit">Filter</button>
+                    <a class="btn btn-light-soft" href="{% url 'batches:list' %}">Reset</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="dashboard-panel table-panel">
+            <div class="panel-heading">
+                <h2>Batch List</h2>
+                <span class="panel-meta">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span>
+            </div>
+            <form method="post" action="{% url 'batches:bulk_delete' %}" data-bulk-form>
+                {% csrf_token %}
+                <input type="hidden" name="return_url" value="{{ request.get_full_path }}">
+                {% include "partials/bulk_actions.html" %}
+            <div class="table-responsive module-table-wrap">
+                <table class="table dashboard-table module-table align-middle">
+                    <thead>
+                        <tr>
+                            <th class="bulk-check"><input type="checkbox" data-select-all aria-label="Select all batches"></th>
+                            <th>Batch Name</th>
+                            <th>Course</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Timing</th>
+                            <th>Status</th>
+                            <th>Total Students</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in batches %}
+                            <tr>
+                                <td class="bulk-check"><input type="checkbox" name="selected_ids" value="{{ batch.pk }}" data-row-checkbox aria-label="Select {{ batch.name }}"></td>
+                                <td>{{ batch.name }}</td>
+                                <td>{{ batch.course.name }}</td>
+                                <td>{{ batch.start_date|date:"M d, Y"|default:"-" }}</td>
+                                <td>{{ batch.end_date|date:"M d, Y"|default:"-" }}</td>
+                                <td>{{ batch.timing|default:"-" }}</td>
+                                <td><span class="status-pill status-{{ batch.status }}">{{ batch.get_status_display }}</span></td>
+                                <td>{{ batch.total_students }}</td>
+                                <td>
+                                    <div class="action-links">
+                                        <a href="{% url 'batches:detail' batch.pk %}">View</a>
+                                        <a href="{% url 'batches:edit' batch.pk %}">Edit</a>
+                                        <a class="danger-link" href="{% url 'batches:delete' batch.pk %}">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="9" class="empty-state">No batches found. Add a batch to begin.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            </form>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav class="pagination-wrap" aria-label="Batch pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&course={{ filters.course }}&status={{ filters.status }}">Previous</a>
+                    {% endif %}
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&course={{ filters.course }}&status={{ filters.status }}">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Delete Fee Structure{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">{% include "partials/sidebar.html" with active_section="fees" %}<div class="dashboard-main"><header class="dashboard-topbar"><div><h1>Delete Fee Structure</h1><p>Confirm before removing this fee structure.</p></div></header><section class="dashboard-panel delete-panel"><h2>Delete {{ fee.course.name }} fee structure?</h2><form method="post">{% csrf_token %}<button class="btn btn-danger-soft" type="submit">Yes, Delete</button><a class="btn btn-light-soft" href="{% url 'fees:detail' fee.pk %}">Cancel</a></form></section></div></div>
+{% endblock %}

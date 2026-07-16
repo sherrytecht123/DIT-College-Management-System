@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load media_extras %}
+{% block title %}College Profile | {{ app_college.name|default:"Settings" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">{% include "partials/sidebar.html" with active_section="settings" %}
+<div class="dashboard-main"><header class="dashboard-topbar"><div><h1>College Profile</h1><p>Edit college identity, logo, contact, and registration details.</p></div><div class="topbar-actions"><a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Back to Settings</a></div></header>
+<section class="dashboard-panel form-panel"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="mb-3">
+{% if college.logo|file_exists %}
+    <img class="settings-logo-preview" src="{{ college.logo.url }}" alt="{{ college.name }}">
+{% else %}
+    <span class="brand-mark">{{ app_college_initials }}</span>
+{% endif %}
+</div>
+<div class="student-form-grid">{% for field in form %}<div class="form-field {% if field.name == 'address' %}span-2{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}</div>
+<div class="form-actions"><button class="btn btn-pastel" type="submit">Save College Profile</button><a class="btn btn-light-soft" href="{% url 'settings_app:dashboard' %}">Cancel</a></div></form></section>
+</div></div>
+{% endblock %}

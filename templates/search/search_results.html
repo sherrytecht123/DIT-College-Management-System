@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    {% include "partials/sidebar.html" %}
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>Search Results</h1>
+                {% if query %}
+                    <p>Showing results for: "{{ query }}"</p>
+                {% else %}
+                    <p>Please enter a search term.</p>
+                {% endif %}
+            </div>
+            <div class="topbar-actions">
+                <form class="global-search-form" method="get" action="{% url 'global_search' %}">
+                    <input class="dashboard-search" type="search" name="q" value="{{ query }}" placeholder="Search students, batches, receipts..." autofocus>
+                </form>
+            </div>
+        </header>
+
+        {% if not query %}
+            <section class="dashboard-panel">
+                <p class="empty-state">Please enter a search term.</p>
+            </section>
+        {% elif total_results == 0 %}
+            <section class="dashboard-panel">
+                <p class="empty-state">No matching records found.</p>
+            </section>
+        {% else %}
+            <section class="dashboard-panel table-panel">
+                <div class="panel-heading"><h2>Students</h2><span class="panel-meta">{{ students|length }} shown</span></div>
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle">
+                        <thead><tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Phone</th><th>Course</th><th>Batch</th><th>Balance</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr><td>{{ student.roll_no }}</td><td>{{ student.full_name }}</td><td>{{ student.father_name|default:"-" }}</td><td>{{ student.phone|default:"-" }}</td><td>{{ student.course.name }}</td><td>{{ student.batch.name }}</td><td>Rs {{ student.remaining_balance|floatformat:0 }}</td><td><div class="action-links"><a href="{% url 'students:detail' student.pk %}">View</a></div></td></tr>
+                            {% empty %}
+                                <tr><td colspan="8" class="empty-state">No students found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dashboard-panel table-panel">
+                <div class="panel-heading"><h2>Payments</h2><span class="panel-meta">{{ payments|length }} shown</span></div>
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle">
+                        <thead><tr><th>Receipt No</th><th>Student</th><th>Paid Amount</th><th>Date</th><th>Method</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for payment in payments %}
+                                <tr><td>{{ payment.receipt_no }}</td><td>{{ payment.student.full_name }}</td><td>Rs {{ payment.paid_amount|floatformat:0 }}</td><td>{{ payment.payment_date|date:"M d, Y" }}</td><td>{{ payment.get_payment_method_display }}</td><td><div class="action-links"><a href="{% url 'payments:detail' payment.pk %}">View</a></div></td></tr>
+                            {% empty %}
+                                <tr><td colspan="6" class="empty-state">No payments found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dashboard-panel table-panel">
+                <div class="panel-heading"><h2>Receipts</h2><span class="panel-meta">{{ receipts|length }} shown</span></div>
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle">
+                        <thead><tr><th>Receipt Number</th><th>Student</th><th>Paid Amount</th><th>Payment Date</th><th>Action</th></tr></thead>
+                        <tbody>
+                            {% for receipt in receipts %}
+                                <tr><td>{{ receipt.receipt_number }}</td><td>{{ receipt.payment.student.full_name }}</td><td>Rs {{ receipt.payment.paid_amount|floatformat:0 }}</td><td>{{ receipt.payment.payment_date|date:"M d, Y" }}</td><td><div class="action-links"><a href="{% url 'receipts:detail' receipt.pk %}">View</a><a href="{% url 'receipts:print' receipt.pk %}">Print</a></div></td></tr>
+                            {% empty %}
+                                <tr><td colspan="5" class="empty-state">No receipts found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="dashboard-grid">
+                <article class="dashboard-panel table-panel">
+                    <div class="panel-heading"><h2>Courses</h2><span class="panel-meta">{{ courses|length }} shown</span></div>
+                    <div class="table-responsive module-table-wrap">
+                        <table class="table dashboard-table module-table align-middle">
+                            <thead><tr><th>Course Name</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                {% for course in courses %}
+                                    <tr><td>{{ course.name }}</td><td>{{ course.duration|default:"-" }}</td><td><span class="status-pill status-{{ course.status }}">{{ course.get_status_display }}</span></td><td><div class="action-links"><a href="{% url 'courses:detail' course.pk %}">View</a></div></td></tr>
+                                {% empty %}
+                                    <tr><td colspan="4" class="empty-state">No courses found.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel table-panel">
+                    <div class="panel-heading"><h2>Batches</h2><span class="panel-meta">{{ batches|length }} shown</span></div>
+                    <div class="table-responsive module-table-wrap">
+                        <table class="table dashboard-table module-table align-middle">
+                            <thead><tr><th>Batch Name</th><th>Course</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                {% for batch in batches %}
+                                    <tr><td>{{ batch.name }}</td><td>{{ batch.course.name }}</td><td><span class="status-pill status-{{ batch.status }}">{{ batch.get_status_display }}</span></td><td><div class="action-links"><a href="{% url 'batches:detail' batch.pk %}">View</a></div></td></tr>
+                                {% empty %}
+                                    <tr><td colspan="4" class="empty-state">No batches found.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

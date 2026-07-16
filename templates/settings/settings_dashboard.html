@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Settings | {{ app_college.name|default:"National College of Science and Technology" }}{% endblock %}
+{% block app_nav %}{% endblock %}
+{% block main_class %}dashboard-page{% endblock %}
+{% block content %}
+<div class="dashboard-shell">{% include "partials/sidebar.html" with active_section="settings" %}
+<div class="dashboard-main">
+<header class="dashboard-topbar"><div><h1>Settings</h1><p>Manage college profile, admin profile, receipts, backups, and system information.</p></div></header>
+<section class="dashboard-grid">{% for title, description, url_name in cards %}<article class="dashboard-panel"><div class="panel-heading"><h2>{{ title }}</h2></div><p class="text-muted">{{ description }}</p><a class="btn btn-pastel" href="{% url url_name %}">Open</a></article>{% endfor %}</section>
+</div></div>
+{% endblock %}

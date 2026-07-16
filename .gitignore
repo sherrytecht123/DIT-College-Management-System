@@ -1,0 +1,51 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django generated files
+db.sqlite3
+*.sqlite3
+staticfiles/
+*.log
+
+# Private uploaded media
+media/*
+!media/.gitkeep
+
+# Private backups
+backups/*
+!backups/.gitkeep
+*.dump
+*.backup
+*.sql
+
+# Build files
+build/
+dist/
+installer/Output/
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Testing and temporary files
+.pytest_cache/
+.coverage
+htmlcov/
+*.tmp
+*.temp
